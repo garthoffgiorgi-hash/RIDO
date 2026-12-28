@@ -28,7 +28,8 @@ you say yes.
 
 ## Rules here
 
-- **One session per feature.** The folder is what lets a new session start cold.
+- **One session per feature.** If you do switch, the folder carries the work: it's pushed as soon as
+  it's planned, and stage 02 finds it before it reaches `main`.
 - **Nothing private.** Treat this repo as public: no legal, insurance, investor or customer material.
 - **These files are records, not rules.** A lasting decision goes in `docs/decisions/`.
 - **Small fixes skip this.** No plan needed means no folder needed.

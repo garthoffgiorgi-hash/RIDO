@@ -94,7 +94,7 @@ day repricing-from-actuals lands, every hold already in flight must already have
 | 3DS required | Finished in the sheet by `completeAuthorization()`. On-session is what makes this a dialog rather than a later mystery |
 | Capture fails at completion | The ride stays completed. The charge stays `authorized` and retryable, the payout stays `pending`. Nothing is lost and nothing is falsely marked paid |
 | Hold expires (~7 days) | Stripe voids it and sends `payment_intent.canceled`; the row becomes `voided`. A ride that sat a week unfinished is an operations problem, now a visible one |
-| Ride accepted, never completed | The hold sits until Stripe expires it. No sweep is built — tracked, like the payout sweep |
+| Ride accepted, never completed | The hold sits until Stripe expires it. The scheduled sweep doesn't help here: it only captures charges on *completed* rides (ADR-0025) |
 | Rider cancels in the grace window | Full void, no fee, no payout row |
 | Webhook arrives out of order | Every handler writes current state, not a delta, and never walks a `captured` charge backwards |
 

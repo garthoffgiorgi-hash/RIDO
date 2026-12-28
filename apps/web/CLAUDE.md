@@ -155,8 +155,8 @@ runs client-side on the public token, because search isn't money.
   `--color-midnight` read off `:root` is one documented exception to "never a hex in a
   component". `RideMap.tsx` is the only Client Component allowed to reach it.
 - **Search Box results are display-only** — never stored at any price. The storable path
-  (`geocode.ts`, Geocoding v6, `permanent=true`, via `resolveStorableCoordinates()`) is built and
-  **switched off**: the pilot stores addresses and defers coordinates to a backfill.
+  (`geocode.ts`, Geocoding v6, `permanent=true`, via `resolveStorableCoordinates()`) runs at booking
+  only when `STORE_RIDE_COORDINATES` is `true`. Off by default: addresses only. (ADR-0029)
 - `rides.distance_meters`/`duration_seconds` are the **actual** trip, never the routed estimate;
   fare is never recomputed from either. `duration_seconds` is trigger-derived from `completed_at −
   started_at`; `distance_meters` needs a GPS trace. (ADR-0011, ADR-0014)

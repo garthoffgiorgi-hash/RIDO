@@ -13,7 +13,7 @@ where to go. It holds no rules: those are in `CLAUDE.md`, and they apply to ever
 | The founder approved a plan | `work/stages/02_build/CONTEXT.md` |
 | Something is built and needs verifying | `work/stages/03_check/CONTEXT.md` |
 | It passed, and the founder asked to ship it | `work/stages/04_ship/CONTEXT.md` |
-| Resuming a feature, or asked how one is going | `work/features/_index.md`, then that feature's own `CONTEXT.md` |
+| Resuming a feature, or asked how one is going | `work/features/_index.md`, then that feature's own `CONTEXT.md`. Not listed? Step 1 of `work/stages/02_build/CONTEXT.md` finds it |
 | Asked what's built or what's next | `docs/roadmap.md`: the rows for that area, not the whole file |
 | Looking for which file governs a fact | `docs/README.md` |
 | Changing a rule, or asking why it's this way | `docs/decisions/README.md` |

@@ -22,10 +22,13 @@ has to name.
 5. Write `plan.md`: PRs in merge order, files to read, rules touched, model and effort, and what the
    founder has to do by hand.
 6. Regenerate the index: `python3 -I work/_tools/index.py work/features`.
-7. Summarise the plan in chat, name the file, and stop. Write no feature code.
+7. Commit the folder and push it to this session's branch. Open no PR yet. A plan that isn't pushed
+   is lost with the machine, and no other session can see it.
+8. Summarise the plan in chat and name the file. Give the founder the line that starts the build from
+   any session: `/rido-build <feature>. I approve the plan.` Then stop. Write no feature code.
 
 ## Outputs
-- `CONTEXT.md` (status `draft`), `brief.md`, `plan.md` -> `work/features/<feature>/`
+- `CONTEXT.md` (status `draft`), `brief.md`, `plan.md` -> `work/features/<feature>/`, pushed
 
 ## Check
 The founder reads `plan.md`, edits it if needed, and says yes. Only then does the status become

@@ -13,13 +13,13 @@ import { failed, type WaitlistResult } from "./result.ts";
  * or `authenticated` at all (see the migration's own comment) — the service role, reached only
  * from this file's Server Action bridge, is the entire access path.
  *
- * TEMPORARY: `waitlist_signups` doesn't exist in `database.types.ts` yet — this migration hasn't
- * been pushed to the live project and the types haven't been regenerated against it (the same
- * two-step dance every migration in this repo goes through). Until then, `.from()` is cast past
+ * TEMPORARY: `waitlist_signups` doesn't exist in `database.types.ts` yet. The migration is live, but
+ * the types haven't been regenerated against it (the second half of the two-step dance every
+ * migration in this repo goes through). Until then, `.from()` is cast past
  * the generated `Database` type rather than widened to `any` — narrower than the old
  * `UntypedTables` bridge PR #41 retired, since this is the only table it needs to reach. Retire
  * this cast in the same follow-up pass that retired the last one, once `npm run types:generate`
- * (or `supabase gen types` against the live project) picks up the new table.
+ * (or `supabase gen types --remote` against the live project) picks up the new table.
  */
 interface WaitlistTable {
   from(table: "waitlist_signups"): {

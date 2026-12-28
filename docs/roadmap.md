@@ -42,7 +42,7 @@ instant.
 | `apps/web` | Next.js 16 / React 19 / TS 6.0.3 / Tailwind v4. Builds and serves. Brand tokens in `src/app/globals.css` `@theme`. |
 | Marketing pages | `/`, `/drivers`, `/about` — **real UI**, built from `brand/exports/2026-08-07-landing-pages-v1.md` |
 | `/privacy`, `/terms` | Built, linked from the marketing footer. Not reviewed by a lawyer |
-| `/waitlist` | **Built, placeholder design.** Email plus rider/driver/both, written through the service role to a table nobody else can read (ADR-0028). Not linked from any page. **⬜ `waitlist_signups` is absent from `database.types.ts`**, so confirm the migration has been pushed to the live project: until it is, every sign-up fails. Then regenerate types and retire the `WaitlistTable` cast in `apps/web/src/lib/waitlist/server.ts` |
+| `/waitlist` | **Live, placeholder design.** A real sign-up reached the live table on 2026-12-28. Email plus rider/driver/both, written through the service role to a table nobody else can read (ADR-0028). Links to `/privacy`; not linked from any page itself. ⬜ `waitlist_signups` is absent from `database.types.ts`: regenerate types, then retire the `WaitlistTable` cast in `apps/web/src/lib/waitlist/server.ts` |
 | Install and link previews | Installable to a phone's home screen (confirmed on an iPhone), an install prompt on the marketing pages, `/login` and `/signup`, a service worker that only forwards requests (ADR-0027), and social preview cards |
 | `/login`, `/signup` | **Working** — password, email link, or phone SMS code, all verified end to end against a real Supabase project. The post-verification destination is `/auth/landing` (ADR-0023), verified live against real accounts: a no-ride sign-in lands on `/account`; a rider with a booked ride lands on `/request`; a driver with an accepted ride lands on `/drive`; an idle driver online with an unrelated ride sitting open in the pool still lands on `/account`, not pulled into it; the driver-wins tiebreak, the explicit `next` guard against open-redirect payloads, and the return-to-origin path all hold. |
 | `/account` | **Role-aware.** Shows a rider card to everyone, a **name card** (`RiderNameCard`, get-or-create on load, ADR-0022 — the same row a driver sees during a live ride), a **payment card** (brand/last4/expiry, add or replace), and a driver card (compliance status included) to anyone with a `drivers` row. No `role` column — verified against real RLS that a rider-only user reads zero `drivers` rows and a dual-role user reads only their own. |
@@ -86,9 +86,8 @@ notifications · driver app · un-declining a request, and declines expiring (AD
 trivially addable and neither is built).
 
 `complete-ride` is **deployed** to the live project (`supabase functions deploy complete-ride
---project-ref <ref> --use-api`) and has been called by the app end to end. Every migration up to
-`20260910120000` is applied there, including the realtime publication; the waitlist migration after
-it is unconfirmed. Deploying needs the `[functions.complete-ride]` entry in `supabase/config.toml`;
+--project-ref <ref> --use-api`) and has been called by the app end to end. Every migration is
+applied there, including the realtime publication and, since 2026-12-28, the waitlist. Deploying needs the `[functions.complete-ride]` entry in `supabase/config.toml`;
 why is in `supabase/CLAUDE.md` and ADR-0005.
 
 ## Build order

@@ -19,6 +19,9 @@
  * It keeps its own internal cross-references (from Design's own snapshot, not this repo's
  * current paths) and isn't something we edit. Exempt from rules 1-4 and 6, same treatment as
  * not reading a .dc.html in full: reference material, not a thing to lint.
+ * .claude/skills/icm-architect/** is vendor content too: an unmodified copy of
+ * github.com/RinDig/icm-architect at 8bc2f56 (MIT). Its examples name files from other people's
+ * workspaces. Never edit it here; replace the whole folder to update it.
  *
  * work/** is exempt from the path rules (3 and 8) only: a plan names files that don't exist yet, and
  * a merged one is a frozen record that may name files since renamed (ADR-0030).
@@ -57,11 +60,11 @@ const stripFences = (s) => s.replace(/```[\s\S]*?```/g, (m) => m.replace(/[^\n]/
 
 const files = walk(ROOT);
 const rel = (f) => relative(ROOT, f);
-/** brand/exports/<bundle>/** — a Design handoff bundle. Vendor content; see file header. */
-const isVendoredBundleContent = (f) => /^brand\/exports\/[^/]+\//.test(rel(f));
+/** A Design handoff bundle, or the icm-architect skill. Vendor content; see file header. */
+const isVendored = (f) => /^(brand\/exports\/[^/]+|\.claude\/skills\/icm-architect)\//.test(rel(f));
 /** work/** — per-feature briefs, plans and results (ADR-0030); see file header. */
 const isWorkRecord = (f) => rel(f).startsWith("work/");
-const markdown = files.filter((f) => f.endsWith(".md") && !isVendoredBundleContent(f));
+const markdown = files.filter((f) => f.endsWith(".md") && !isVendored(f));
 
 /** Every markdown basename in the repo, for resolving sibling-style `foo.md` citations. */
 const knownDocNames = new Set(markdown.map((f) => basename(f)));
@@ -219,7 +222,7 @@ for (const f of files) {
 }
 
 const citingFiles = files.filter(
-  (f) => /\.(md|ts|tsx|js|jsx|mjs|sql)$/.test(f) && !isVendoredBundleContent(f) && !isWorkRecord(f),
+  (f) => /\.(md|ts|tsx|js|jsx|mjs|sql)$/.test(f) && !isVendored(f) && !isWorkRecord(f),
 );
 for (const file of citingFiles) {
   const body = stripFences(readFileSync(file, "utf8"));

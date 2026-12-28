@@ -43,6 +43,11 @@ Rule: the governing file is the **only** place a value is defined. Everywhere el
 | Vercel setup, env vars by build-time vs runtime, CSP rollout plan | `architecture/deployment.md` |
 | Why a scheduled sweep retries stuck money, and why `'failed'` never is | `decisions/0025-stuck-money-sweep.md` |
 | Why `RIDES_LIVE` gates booking/accepting/going online before compliance is done | `decisions/0026-rides-live-kill-switch.md` |
+| The $0.10 CA accessibility fee — itemised, snapshotted, never commissioned | `decisions/0024-access-for-all-fee.md` |
+| Why the service worker only forwards requests, and when the install prompt shows | `decisions/0027-install-prompt-service-worker.md` |
+| How the waitlist accepts a write from someone signed out | `decisions/0028-waitlist-anonymous-write.md` |
+| Why ride coordinates are stored at booking, and why that sits behind a flag | `decisions/0029-store-ride-coordinates.md` |
+| How a feature goes from idea to PR, and where its plan lives | `decisions/0030-work-folder-and-staged-workflow.md`; the steps are in `../.claude/skills/` |
 | What Mapbox costs (estimates only) | `business/mapbox-costs.md` |
 | What must be tested before it ships, and what's deferred | `decisions/0007-testing-bar.md` |
 | Market sizing, take-rate evidence, driver break-even, Empower | `business/market-viability.md` |

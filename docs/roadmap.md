@@ -4,8 +4,9 @@
 describes fact. **If it disagrees with the filesystem, the filesystem wins — fix this file in the
 same commit that proves it wrong.***
 
-**Last verified: 2026-09-10** (`main`, after #54/#55/#56 merged) — every count in this file
-re-checked against the filesystem and a Postgres rebuilt from `supabase/migrations/`.
+**Last verified: 2026-12-28** (`main`, after #66). Counted from the filesystem, with the unit suites
+run locally. The database suite was **not** re-run: its last green run was CI on #66. Nothing here
+was re-checked against the live Supabase, Stripe or Vercel projects.
 
 ## TL;DR
 
@@ -19,15 +20,11 @@ ride captures the fare *before* transferring the driver's cut — which is what 
 balance every transfer draws on (ADR-0017). A late cancellation captures a fee from that same hold
 and pays it to the driver in full (ADR-0018).
 
-**Proved end to end by a human against real Stripe test keys**, not just locally: a saved card, a
-buffered hold, a 3DS challenge resolved inline, a declined card canceling the ride cleanly, a
-captured fare followed by a real driver transfer, and a captured cancellation fee followed by its
-own real transfer. Manual verification surfaced and fixed three real gaps along the way — a
-`PaymentIntent` left to the Dashboard's payment-method config instead of pinned to card, a 3DS
-authorization with no path back to `authorized` once the webhook wasn't handling
-`payment_intent.amount_capturable_updated`, and a cancellation-fee payout that was recorded but had
-no caller that would ever actually send it. All three are fixed and shipped; none needed a new ADR
-— each was a gap in implementing an already-decided design, not a new decision.
+All of it was proved by hand against real Stripe **test** keys; the gaps that turned up are listed
+under Phase 2.
+
+**Rides are switched off in production by design** (`RIDES_LIVE`, ADR-0026) until RIDO is permitted
+and insured. The marketing site, sign-up and waitlist are what can be public today.
 
 Still missing: dispatch/proximity and cash rides — the latter deliberately deferred, because cash
 inverts the flow into a driver-owes-RIDO debt that needs its own design. Realtime is now on all
@@ -39,23 +36,29 @@ instant.
 
 | Area | State |
 |---|---|
-| Repo structure | Scoped `CLAUDE.md` per domain, ADRs, canonical-source map (`docs/README.md`) |
+| Repo structure | Scoped `CLAUDE.md` per domain, ADRs, canonical-source map (`docs/README.md`), and one folder per feature in `work/` with the build steps in `.claude/skills/` (ADR-0030) |
 | Drift guard | `scripts/check-context.mjs` — reference resolution, size budgets, ADR citations, pricing-literal leakage, vendor-SDK boundary (rule 7), and `path:line` citation rot (rule 8: must resolve, must not point past EOF, must never name a line in a budgeted CLAUDE.md) |
 | CI | `.github/workflows/ci.yml` — drift check, seed-vs-generated-tiers check, Biome, `packages/pricing` under **both** Node and Deno, the Edge Function under both, `apps/web`/`tools/pilot-model` lib tests, **`apps/web`'s `tsc`+`next build`**, and **the full pgTAP suite against a bare Postgres built from `supabase/ci/*.sql`** — none of the last two ran in CI before, and a broken build or a broken RLS policy used to pass green. Green. |
 | `apps/web` | Next.js 16 / React 19 / TS 6.0.3 / Tailwind v4. Builds and serves. Brand tokens in `src/app/globals.css` `@theme`. |
 | Marketing pages | `/`, `/drivers`, `/about` — **real UI**, built from `brand/exports/2026-08-07-landing-pages-v1.md` |
+| `/privacy`, `/terms` | Built, linked from the marketing footer. Not reviewed by a lawyer |
+| `/waitlist` | **Built, placeholder design.** Email plus rider/driver/both, written through the service role to a table nobody else can read (ADR-0028). Not linked from any page. **⬜ `waitlist_signups` is absent from `database.types.ts`**, so confirm the migration has been pushed to the live project: until it is, every sign-up fails. Then regenerate types and retire the `WaitlistTable` cast in `apps/web/src/lib/waitlist/server.ts` |
+| Install and link previews | Installable to a phone's home screen (confirmed on an iPhone), an install prompt on the marketing pages, `/login` and `/signup`, a service worker that only forwards requests (ADR-0027), and social preview cards |
 | `/login`, `/signup` | **Working** — password, email link, or phone SMS code, all verified end to end against a real Supabase project. The post-verification destination is `/auth/landing` (ADR-0023), verified live against real accounts: a no-ride sign-in lands on `/account`; a rider with a booked ride lands on `/request`; a driver with an accepted ride lands on `/drive`; an idle driver online with an unrelated ride sitting open in the pool still lands on `/account`, not pulled into it; the driver-wins tiebreak, the explicit `next` guard against open-redirect payloads, and the return-to-origin path all hold. |
 | `/account` | **Role-aware.** Shows a rider card to everyone, a **name card** (`RiderNameCard`, get-or-create on load, ADR-0022 — the same row a driver sees during a live ride), a **payment card** (brand/last4/expiry, add or replace), and a driver card (compliance status included) to anyone with a `drivers` row. No `role` column — verified against real RLS that a rider-only user reads zero `drivers` rows and a dual-role user reads only their own. |
 | `/request` | **Built, rider side, full lifecycle.** Map-first, a bottom sheet with a real `quoteRideRequest()`/`requestRide()`/`cancelRide()` write path — `src/lib/rides/`, auth-gated, unlinked from anywhere. Shows "Your driver is on the way" once accepted, plus a **driver card** — name, vehicle, rating, live only for the shared ride (ADR-0022) — "You're on your way" once in progress, and a dismissable trip-complete summary once the ride finishes (`getRecentlyCompletedRide()`). **A card is collected inline on a first ride** and a hold is placed at booking, with the hold disclosed rather than discovered. Cancel now renders at every live status — free before a driver accepts and for 30s after, then a fee, confirmed by name and amount first (ADR-0018). **Realtime** — accept, start, completion and an external cancellation all land without a reload, over a Supabase `postgres_changes` subscription whose payload is deliberately discarded in favour of refetching through the existing server read (ADR-0020). ADR-0012, ADR-0014, ADR-0017, ADR-0020, ADR-0022, `architecture/ride-booking.md`. |
 | `/drive` | **Built, driver side, full lifecycle, and now paid.** The compliance-status card, a **payout card** (`PayoutCard` — Connect onboarding CTA, or paid-to-date plus anything pending or failed with a retry), plus either the open-request dispatch board (`listOpenRequests()`/`acceptRide()`, `RideCard`, "you keep $X (Y%)" computed live via `commissionForRide`) or the driver's own current ride (`getDriverActiveRide()`, `CurrentRidePanel`) with **Start trip** and **Complete ride**, the latter calling the deployed `complete-ride` Edge Function and then chaining a best-effort `payoutRide()`. `rides_one_active_per_driver` makes the two views mutually exclusive. Accept and start are both one race-proof conditional `UPDATE`, not a lock — ADR-0013, ADR-0014, ADR-0015. **The driver controls their own queue (ADR-0019):** an Online/Offline toggle above both panels (`AvailabilityToggle`, writing `drivers.accepting_rides` through the column grant, not the service role — and every flip now appends to `driver_availability_log` by trigger, since that column is driver-writable and the app is therefore not its only possible writer) and a per-driver Decline on each request, which hides it from that driver permanently while leaving it in the pool for everyone else. Offline blocks accepting without hiding the board, and never blocks finishing a ride already accepted. The **current-ride card is realtime** (ADR-0020), so a rider cancelling mid-ride says so on the driver's screen unprompted; the **open-pool board is realtime for arrivals** (ADR-0021) — a new request appears on its own — while removals can't come over that channel at all, so a taken ride clears on the next arrival, on tab focus, or on the accept attempt's existing clean refusal. **Month-to-date tier progress** — `TierProgress`, between the ride panels and `PayoutCard` — shows this month's fares and payout, the graduated bands filling, and the current and next commission rate, read straight from `driver_monthly_stats` (`getDriverTierProgress()`); nothing recomputed, nothing typed as a literal. `CurrentRidePanel` now leads with a **rider card** — name and rating, live only for the shared ride, the same cross-party visibility `/request`'s driver card uses (ADR-0022). `architecture/ride-booking.md`, `architecture/ride-completion.md`, `architecture/payouts.md`. |
+| Driver navigation | **Built, never seen running by a person.** A Navigate button hands off to Apple or Google Maps; above it, a map with the driver's one-shot position, route line and ETA to the pickup, then the dropoff. The map needs `STORE_RIDE_COORDINATES` on (ADR-0029). ⬜ With it off, a driver is still asked for their location and gets no map |
+| Ratings | Two-directional, each side rates a ride once: `RatingPrompt` and `apps/web/src/lib/ratings/` against `ride_ratings` (ADR-0022) |
+| Stuck-money sweep | `api/cron/sweep-stuck-money`, every 15 minutes: retries an uncaptured charge on a completed ride and a payout left `pending`, never a `failed` row (ADR-0025). Needs `CRON_SECRET` and a Vercel Pro plan |
 | Maps | **Built end to end.** `apps/web/src/lib/maps/` — `measureRoute()` (server-only, secret token) turns two coordinates into the integer distance and duration `quoteFare()` needs; `searchPlaces()`/`describePlaceAt()` (browser, public token) turn typed text into coordinates; `map.ts` renders a map (`mapbox-gl`, the only file importing it, dynamically loaded) via an opaque `RideMapHandle` — no vendor type crosses into `RideMap.tsx`. `/dev/maps` (auth-gated, 404s outside development) proves search → measure → quote → render against a real Mapbox account. `geocode.ts` (Geocoding v6, always `permanent=true`) is the storable-coordinate path, **wired into booking behind `STORE_RIDE_COORDINATES`, off by default** — ADR-0029 turns on ADR-0011's deferral for driver navigation. Pure request-building, response-parsing, and map geometry are tested (77 tests). ADR-0010, ADR-0011, `architecture/maps.md`. |
-| UI primitives | `src/components/ui/` — `Avatar`, `Badge`, `Button`, `Card`, `Fare` (+ `formatCents`, the one place cents become a string), `FareChip`, `Input`, `SegmentedControl`, `Sheet`. Domain (`src/components/domain/`) — `CardForm`, `MarketingFooter`, `MarketingNav`, `PlaceSearch`, `RideCard`, `RideMap`, `RiderTopBar`, `TierProgress`, `Wordmark`. |
+| UI primitives | `src/components/ui/` — `Avatar`, `Badge`, `Button`, `Card`, `Fare` (+ `formatCents`, the one place cents become a string), `FareChip`, `Input`, `SegmentedControl`, `Sheet`. Domain (`src/components/domain/`) — `CardForm`, `MarketingFooter`, `MarketingNav`, `PlaceSearch`, `RideCard`, `RideMap`, `RiderTopBar`, `TierProgress`, `Wordmark`, `AppTopBar`, `InstallPrompt`, `RatingPrompt`, `RidesNotLiveCard`. |
 | Marketing figures | `apps/web/src/lib/marketing/figures.ts` — every commission figure **derived** from the seeded tiers via `@rido/pricing` at build time. `mock-data.ts` keeps only illustrative copy |
 | `tools/pilot-model` | **Runnable** (`npm run model`) — Vite + React + recharts workspace. Integer cents throughout, calls `@rido/pricing`; 24 tests on `../tools/pilot-model/src/model.ts`. Full monthly P&L now — driver *and* rider acquisition cost, Mapbox and card-processing as sliders (not constants), an adjustable horizon, one-click CSV export |
 | Icons | `lucide-react`, per the design system's documented substitution |
-| `packages/pricing` | **Implemented and tested.** Fare quoting (`quoteFare`) and the Prop 22 floor alongside the commission math. Bracketed commission, tier validation, flat-fee resolution, the authorization hold (`holdAmountCents`), and `tierPositionFor()` for the driver's tier-progress card. 111 tests passing identically under **both** Node and Deno. Exact integer arithmetic throughout — no floating-point value anywhere in the path. Reproduces all three figures the docs published by hand ($200.12 at $1,001; $488/$3,112/13.56% at $3,600). |
+| `packages/pricing` | **Implemented and tested.** Fare quoting (`quoteFare`) and the Prop 22 floor alongside the commission math. Bracketed commission, tier validation, flat-fee resolution, the authorization hold (`holdAmountCents`), and `tierPositionFor()` for the driver's tier-progress card. 118 tests passing identically under **both** Node and Deno. Exact integer arithmetic throughout — no floating-point value anywhere in the path. Reproduces all three figures the docs published by hand ($200.12 at $1,001; $488/$3,112/13.56% at $3,600). |
 | Brand | `design-system.md`, `brand-guide.md`, two Design export bundles with handoff notes |
-| Supabase | **Project live, schema pushed live.** Thirty-two migrations, **fourteen tables** — `market` is a column, not a new one, `text not null default 'san-diego'` on both `rides` and `drivers`, matching `fare_rate_cards.market`'s shape (no `CHECK` enumerating markets; a new one is a row, not a migration). Twenty-one functions, RLS on every table — including the schema's first cross-party policies, `exists`-based per ADR-0013's nullable-column lesson — twenty-five pgTAP files (225 assertions) plus four standalone concurrency proofs, all green, each new assertion confirmed to fail when its property is inverted. `commission_tiers` and `fare_rate_cards` seeded, including ADR-0024's `access_for_all_fee_cents`, verified via the live project's own SQL Editor. **`database.types.ts` is current** — regenerated against the live schema, closing all four gaps at once: `market`, `access_for_all_fee_cents`, and the `rider_profiles`/`driver_public_profiles`/`ride_ratings` trio. The narrow `& { market: string }`/`& { access_for_all_fee_cents: number }` intersections in `requestRide()`'s insert payload and the `UntypedTables`/`as` cast in `apps/web/src/lib/riders/server.ts` and `apps/web/src/lib/rides/server.ts` are all retired. |
+| Supabase | **Project live, schema pushed live.** Thirty-three migrations, **fifteen tables** — `market` is a column, not a new one, `text not null default 'san-diego'` on both `rides` and `drivers`, matching `fare_rate_cards.market`'s shape (no `CHECK` enumerating markets; a new one is a row, not a migration). Twenty-one functions, RLS on every table — including the schema's first cross-party policies, `exists`-based per ADR-0013's nullable-column lesson — twenty-six pgTAP files (234 assertions) plus four standalone concurrency proofs, all green, each new assertion confirmed to fail when its property is inverted. `commission_tiers` and `fare_rate_cards` seeded, including ADR-0024's `access_for_all_fee_cents`, verified via the live project's own SQL Editor. `database.types.ts` was last regenerated 2026-09-11 and covers every table except `waitlist_signups`. |
 | `complete-ride` | **Built, tested, and finally called.** `supabase/functions/complete-ride/` — pure `core.ts` (authorization + rating, 19 tests under **both** Node and Deno), `db.ts` (the only SDK importer), `index.ts` (HTTP, bounded compare-and-swap retry). Deployed since ADR-0008; as of ADR-0014, `apps/web/src/lib/rides/server.ts`'s `completeRide()` is the app's first-ever call to a deployed Edge Function, forwarding the signed-in driver's own token so `authorizeCompletion` stays the real gate. |
 | Rider charging | **Built, closes the loop, and verified live.** `apps/web/src/lib/payments/` is the domain (`getPaymentProfile`, `startCardSetup`, `recordCardFromSetup`, `authorizeRideCharge`, `captureRideCharge`, `chargeCancellationFee`, `voidRideCharge`), `browser.ts` the only file importing `@stripe/stripe-js` — mounting Stripe Elements per `map.ts`'s opaque-handle precedent, no React bindings, **the card number never reaches RIDO**. Booking places a hold (`holdAmountCents`, buffered by `authorization_buffer_bps`), completion captures the fare *before* the driver transfer, and a late cancel captures a fee that goes to the driver whole. The `ride_charges` ledger mirrors `driver_payouts` down to ADR-0016's attempt claim — applied from the start this time. **No money math in it:** the hold comes from `@rido/pricing`, the capture from a stored column. **Proved end to end against real Stripe test keys**: a saved card, a buffered hold, a 3DS challenge, a decline canceling the ride cleanly, a captured fare, and a captured cancellation fee — the last two each followed by a real driver transfer. ADR-0017, ADR-0018, `architecture/rider-charging.md`. |
 | Stripe / payouts | **Built, funded by rider charging, and verified live.** `apps/web/src/lib/stripe/` is the vendor boundary — `server.ts` is the only file in the repo importing `stripe` (pinned API version, per-call client), with pure tested `account-status.ts` and `errors.ts` beside it (20+ tests, including the card-decline family ADR-0017 added). `apps/web/src/lib/payouts/` is the domain: Connect Express onboarding, `payoutRide()`, `retryPayout()`, `settlePendingPayoutsForDriver()`, and the `/drive` summary — `cancelRide()` now also calls `payoutRide()` itself after a captured cancellation fee, a real gap found and fixed during this pass (nothing else was ever going to send that payout). `apps/web/src/app/api/stripe/webhook/route.ts` is the repo's first `api/` route — raw-body signature verification, now handling `account.updated`, `payment_intent.amount_capturable_updated` (the 3DS-authorization reconciliation ADR-0017 anticipated but didn't originally implement), `payment_intent.succeeded`, `payment_intent.payment_failed`, and `payment_intent.canceled` — excluded from the `proxy.ts` matcher. **No money math anywhere in it:** the transferred amount is a copy of the ride's snapshotted `driver_payout_cents`, so `packages/pricing` is untouched. **Proved end to end against real Stripe test keys**: a completed ride's captured fare funding a real driver transfer, and a captured cancellation fee doing the same. Since ADR-0016 a retry of a failed row can also actually succeed once the balance is funded, rather than Stripe replaying its first cached failure for 24 hours — and a captured charge still funds Stripe's *pending* balance first, with the same settlement delay as live mode, so a payout genuinely stuck on `balance_insufficient` right after a ride resolves on its own once that clears. ADR-0015, ADR-0016, `architecture/payouts.md`. |
@@ -72,7 +75,7 @@ flag (ADR-0017's out-of-scope).
 
 Also missing: **flat-fee subscription billing** (`subscriptions` is still a table nothing writes —
 deliberate, ADR-0003 puts the fee at $0 for the whole pilot) · refunds, reversals, disputes, and
-instant payouts · a sweep for stuck `authorized` charges or expired holds · repricing a fare from
+instant payouts · releasing the hold on a ride accepted but never completed · repricing a fare from
 actual distance/duration at completion (which is what would make `authorization_buffer_bps`
 load-bearing rather than the forward headroom it is today) · tips · multiple saved cards ·
 dispatch/proximity matching (every open request is visible to every active driver — correct at pilot
@@ -83,13 +86,10 @@ notifications · driver app · un-declining a request, and declines expiring (AD
 trivially addable and neither is built).
 
 `complete-ride` is **deployed** to the live project (`supabase functions deploy complete-ride
---project-ref <ref> --use-api`) and has been called by the app end to end. **Every migration is now
-applied to the live project and `database.types.ts` regenerated against it** — including the
-realtime publication, so both realtime surfaces work against the live database with no further
-push. Deploying the function originally surfaced a real gap: `functions deploy`
-needs a `[functions.complete-ride]` entry in `supabase/config.toml` to resolve `@rido/pricing`,
-which `deno check`/`deno test` don't need because CI passes `--config` explicitly. Fixed and
-documented in `supabase/CLAUDE.md` and ADR-0005 so the next function doesn't rediscover it.
+--project-ref <ref> --use-api`) and has been called by the app end to end. Every migration up to
+`20260910120000` is applied there, including the realtime publication; the waitlist migration after
+it is unconfirmed. Deploying needs the `[functions.complete-ride]` entry in `supabase/config.toml`;
+why is in `supabase/CLAUDE.md` and ADR-0005.
 
 ## Build order
 
@@ -239,11 +239,8 @@ the flat fee; whether it survives at steady-state volume is a live business ques
 
 ## Working conventions
 
-- Two parallel tracks: backend (this repo's core) and frontend (marketing/app UI). Both merge to
-  `main` via small PRs — keep branches short-lived; this file is the one both touch, so pull
-  before pushing.
-- Frontend work that needs a backend capability leaves `// TODO(backend):` at the call site **and**
-  a bullet here. That's the handoff mechanism — `grep -rn "TODO(backend)" apps/web/` before
-  starting Phase 2.
+- Features go through `work/` and the four steps in `../work/README.md` (ADR-0030).
+- Two sessions may run in parallel only when they change different folders. This file is the one both
+  touch, so pull before pushing.
 - Before Claude Design mocks a new surface, re-sync its repo connection. The 2026-08-07 bundle
   was generated from a pre-fix snapshot and carried a stale figure into the Rider page.

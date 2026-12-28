@@ -4,8 +4,9 @@ A driver-favorable rideshare marketplace. Riders request rides, drivers fulfill 
 a far smaller cut than the incumbents — so drivers keep more and riders pay less at the same time.
 First market: San Diego / UCSD.
 
-**Status: pre-launch. Nothing is built yet.** This repo currently holds strategy, brand, and
-planning artifacts. See `docs/roadmap.md` for the gap and the build order.
+**Status: pre-launch.** The web app is built and works end to end in test mode. RIDO is not yet
+permitted or insured to carry passengers, so ride booking stays switched off until it is. See
+`docs/roadmap.md` for what's built and what's next.
 
 ## Where to look
 
@@ -16,6 +17,7 @@ planning artifacts. See `docs/roadmap.md` for the gap and the build order.
 | Why something is the way it is | `docs/decisions/` |
 | The design system and voice | `brand/design-system.md`, `brand/brand-guide.md` |
 | What to build next | `docs/roadmap.md` |
+| How a feature gets planned, built and shipped | `work/README.md` |
 
 ## Layout
 
@@ -28,6 +30,8 @@ brand/               design system, voice, Claude Design exports
 docs/                decisions, business, architecture, compliance
 tools/               non-shipping tools (pilot economics model)
 scripts/             repo maintenance (context drift guard)
+work/                one folder per feature: brief, plan, result
+.claude/             the build steps and path-scoped rules Claude Code loads
 ```
 
 Layout rationale, including why `packages/` exists before a second app does:
@@ -53,5 +57,5 @@ npm run check:context    # catches broken references and drifted context files
 
 ## Open questions gating the plan
 
-The commercial TNC insurance quote, the Prop 22 × "drivers set fares" question, and who absorbs
-card processing. All tracked with owners in `docs/README.md`.
+The commercial TNC insurance quote and the Prop 22 earnings floor. Both are tracked with owners in
+`docs/README.md`.

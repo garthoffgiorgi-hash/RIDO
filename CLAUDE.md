@@ -6,61 +6,13 @@ logic is the most important code in this repo. Get it exactly right.**
 
 ## Ground truth
 
-**Built and working:** the Next.js app on the real brand, four marketing routes, **auth** (a live
-Supabase project, sign-up and sign-in by email or phone, session refresh, route guards), the
-**database** (schema applied, RLS and constraints tested against a real Postgres), **all money
-math** in `packages/pricing` — commission, fare quoting, and the Prop 22 floor — the
-**`complete-ride` Edge Function** that joins them, **Mapbox** (measuring, searching, and rendering
-a route, proven end to end at `/dev/maps` against a real account), the **full ride lifecycle**
-(`requested → accepted → in_progress → completed`: a rider books at `/request`, a driver accepts,
-starts and completes at `/drive`, which calls `complete-ride` and gets a real commission snapshot —
-ADR-0012, ADR-0013, ADR-0014), and **the full money loop, both directions, verified live against
-real Stripe test keys.** A rider saves a card and books against a hold (`ride_charges`, ADR-0017);
-completion captures the fare *before* transferring the driver's cut, which is what funds the
-platform balance the transfer draws on; a late cancellation captures a fee from that hold and pays
-it to the driver in full (ADR-0018). Proven end to end, not just in principle: a saved card, a
-buffered hold, a 3DS challenge, a decline, a captured fare with a real driver transfer following it,
-and a captured cancellation fee with its own real transfer.
+**Pre-launch.** The web app runs end to end — book, accept, start, complete, charge, pay out, rate —
+proven against Stripe **test** keys. RIDO holds no CPUC permit and no commercial insurance, so
+`RIDES_LIVE` stays unset in production and rides are refused server-side (ADR-0026).
 
-**Live-ride surfaces are realtime** (ADR-0020): a rider's sheet and a driver's current-ride card
-move on their own over a Supabase `postgres_changes` subscription. The event is a *notification* —
-its payload is discarded and the client refetches through the same server read a page load uses,
-because the driver's payout figure is computed live and does not exist on the row at all.
-
-**The driver view is complete:** the open pool, the live "you keep $X (Y%)" figure, race-proof
-accept/start/complete, online/offline plus per-driver decline (ADR-0019), the payout card, and
-now month-to-date tier progress (`TierProgress` — the graduated bands filling, month earnings, and
-what the next tier pays, all read from `driver_monthly_stats`, never recomputed).
-
-**Realtime now covers the driver's open pool too** (ADR-0021). New requests appear on every active
-driver's board on their own. Removals — a ride another driver took — **structurally cannot** arrive
-over that channel: the row leaves the other drivers' RLS visibility at the instant it is taken, so
-there is no subscriber left to notify. Mitigated by refetching on any arrival and on tab focus,
-never by widening the policy.
-
-**Riders and drivers see each other now** (ADR-0022). A rider's sheet shows a driver card — name,
-vehicle, rating — the moment one accepts; a driver's current-ride card shows the rider's name the
-same way. Both are scoped to the live ride they share and vanish the instant it ends, through the
-schema's first cross-party RLS policies. Signup now asks a name — the fact nothing in RIDO had ever
-collected. Two-directional ratings close `rate`, the last unbuilt state in the rider blueprint: a
-star picker in the rider's trip-complete summary and the driver's post-completion card
-(`RatingPrompt`, `src/lib/ratings/`), writing through the service role against `ride_ratings` —
-whose schema, triggers and RLS ADR-0022 already shipped, ahead of the UI that now writes to it.
-
-**A sign-in lands where the ride is now** (ADR-0023). `/account` shows a rider card to everyone and
-a driver card to anyone with a `drivers` row (no `role` column — the row's existence *is* the
-identity, and a person can hold both) — that never changes. But `/account` is no longer the only
-place sign-in ever lands: `/auth/landing` sends someone with a live ride straight to `/request` or
-`/drive` instead, a fact about what they're doing rather than a guess about which identity they
-favour, and falls back to `/account` for everyone else, unchanged from before.
-
-**Not built:** flat-fee subscription billing (deliberate — ADR-0003 puts the fee at $0 for the
-whole pilot), the native driver app, and dispatch/proximity matching. Neither blocks the business
-model the way an empty platform balance did; they're the day-to-day usability gaps left once the
-money itself moves correctly both ways.
-
-`docs/roadmap.md` is the dated, verified version of this. If either disagrees with the
-filesystem, **the filesystem wins** — fix it in the same commit that proves it wrong.
+What's built, what isn't, and what comes next live in `docs/roadmap.md` and nowhere else. If it
+disagrees with the filesystem, **the filesystem wins** — fix it in the same commit that proves it
+wrong. Read the rows for the area you're working in, not the whole file.
 
 **Target stack:** Next.js (App Router) + TypeScript + Tailwind on Vercel · Supabase (Postgres +
 RLS + Edge Functions, Deno) · Supabase Auth · Stripe (PaymentIntents for rider charging, Connect
@@ -75,7 +27,8 @@ for payouts, subscriptions for the future flat fee) · Mapbox.
 | `docs/business/` | Wedge, market sizing, monetization model | Pricing, positioning, marketing copy |
 | `docs/architecture/` | Schema, ride-completion flow | Backend work |
 | `docs/compliance/` | CPUC, insurance, Prop 22, driver vetting | Onboarding, fees, anything regulated |
-| `docs/roadmap.md` | Gap analysis and build order | Deciding what to do next |
+| `docs/roadmap.md` | What's built, what isn't, build order | Deciding what to do next |
+| `work/` | One folder per feature: brief, plan, result (ADR-0030) | Starting, resuming or shipping a feature |
 | `brand/` | Design system, voice, Claude Design exports | Any UI or copy work |
 | `apps/web/` | The Next.js app | — has its own CLAUDE.md |
 | `packages/pricing/` | All money math. Pure, dependency-free | — has its own CLAUDE.md |
@@ -174,6 +127,14 @@ a new file is written, and the root CLAUDE.md is the only project memory that su
   reviewer's problem.
 - Conventional commits. One concern per PR.
 - Every CLAUDE.md stays under 200 lines; every doc under ~200. Split rather than grow.
+
+## How a feature gets built
+
+`/rido-plan` → the founder edits or approves → `/rido-build` → `/rido-check` → `/rido-ship`. The
+steps are in `.claude/skills/`, and each feature's files are in `work/<YYYY-MM-slug>/`. **Build nothing
+on an unapproved plan**, and re-read it from disk first: it may have been edited. Small fixes skip
+this. **Treat this repo as public** — no legal, insurance, investor or customer material in it.
+(ADR-0030)
 
 ## When you change a rule
 

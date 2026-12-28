@@ -6,6 +6,7 @@
 // bridge (actions.ts) — this file exists so the feature works end-to-end before that lands.
 
 import { CheckCircle2, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { joinWaitlist } from "./actions";
 import { Wordmark } from "@/components/domain/Wordmark";
@@ -105,6 +106,17 @@ export default function WaitlistPage() {
                     "Join the waitlist"
                   )}
                 </Button>
+
+                <p className="text-center text-[13px] leading-relaxed text-slate">
+                  We&apos;ll email you when rido opens near you. See our{" "}
+                  <Link
+                    href="/privacy"
+                    className="font-semibold text-signal no-underline hover:text-midnight"
+                  >
+                    privacy policy
+                  </Link>
+                  .
+                </p>
               </form>
             </>
           )}

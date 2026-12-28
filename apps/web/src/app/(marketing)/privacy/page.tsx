@@ -14,7 +14,7 @@ export default function PrivacyPage() {
           Privacy policy
         </h1>
         <p className="text-base leading-relaxed text-slate">
-          What we collect, why, and how to reach us about it. Last edited September 2026.
+          What we collect, why, and how to reach us about it. Last edited December 2026.
         </p>
       </header>
 
@@ -33,6 +33,10 @@ export default function PrivacyPage() {
         <section>
           <h2 className="mb-3 font-sora text-xl font-bold text-midnight">Information we collect</h2>
           <ul className="list-disc space-y-2 pl-5 text-base leading-relaxed text-slate">
+            <li>
+              <span className="text-ink">Waitlist info</span> — your email, whether you want to
+              ride, drive, or both, and when you joined. Joining doesn't create an account.
+            </li>
             <li>
               <span className="text-ink">Account info</span> — your name and an email or phone
               number. For drivers, the vehicle and license details a background check and vehicle
@@ -56,6 +60,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="mb-3 font-sora text-xl font-bold text-midnight">How we use it</h2>
           <ul className="list-disc space-y-2 pl-5 text-base leading-relaxed text-slate">
+            <li>To email you when RIDO opens near you, if you joined the waitlist.</li>
             <li>To match a rider with a driver, price a ride honestly, and complete it.</li>
             <li>
               To run the background check and vehicle inspection California requires before someone
@@ -72,10 +77,10 @@ export default function PrivacyPage() {
         <section>
           <h2 className="mb-3 font-sora text-xl font-bold text-midnight">Who we share it with</h2>
           <p className="text-base leading-relaxed text-slate">
-            Stripe (payments), Mapbox (maps and location search), and Supabase (where our database
-            and accounts live) — each gets only what it needs to do its own job. A mapping provider
-            never sees your card; a payment processor never sees your route. We don't sell your
-            personal information.
+            Stripe (payments), Mapbox (maps and location search), and Supabase (where our database,
+            accounts, and waitlist live) — each gets only what it needs to do its own job. A mapping
+            provider never sees your card; a payment processor never sees your route. We don't sell
+            your personal information.
           </p>
         </section>
 
@@ -91,8 +96,8 @@ export default function PrivacyPage() {
         <section>
           <h2 className="mb-3 font-sora text-xl font-bold text-midnight">Your choices</h2>
           <p className="text-base leading-relaxed text-slate">
-            You can update your name and payment method any time from your account. To close your
-            account or ask what we hold about you, email us below.
+            You can update your name and payment method any time from your account. To leave the
+            waitlist, close your account, or ask what we hold about you, email us below.
           </p>
         </section>
 

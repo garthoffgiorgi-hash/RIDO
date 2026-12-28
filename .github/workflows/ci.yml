@@ -149,12 +149,15 @@ jobs:
 
   pgtap:
     name: pgTAP (schema, RLS, migrations)
-    runs-on: ubuntu-latest
+    # Pinned, unlike the other jobs: this one installs PostgreSQL 16 from Ubuntu's own packages,
+    # and only `noble` (24.04) carries it. When ubuntu-latest moved to 26.04 the install failed
+    # before a single test ran. Moving off 24.04 means moving the PostgreSQL version with it.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      # Ordinary Ubuntu `noble` apt packages, not a Docker service container — ubuntu-latest
-      # already runs `noble`, so this is the same install this repo's own CONTRIBUTING-adjacent
-      # local workflow uses, not something bespoke to CI.
+      # Ordinary Ubuntu `noble` apt packages, not a Docker service container, so this is the same
+      # install this repo's own CONTRIBUTING-adjacent local workflow uses, not something bespoke
+      # to CI.
       - name: Install PostgreSQL 16, pgTAP, PostGIS
         run: |
           sudo apt-get update

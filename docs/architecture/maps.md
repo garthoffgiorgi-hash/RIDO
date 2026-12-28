@@ -149,7 +149,8 @@ and now `driverPosition: Coordinates | null` for the third marker above).
 (`driverDestination()`, shared with the Navigate button so the two can't disagree about where
 that is). Same server-only trust boundary as `quoteRideRequest()` — display, not a fare, but
 still never measured client-side. `null` (not a failure) covers every ride with nothing to draw a
-line to: no stored coordinate for that end, or no active ride at all.
+line to: no stored coordinate for that end, or no active ride at all. The driver is asked for their
+location only when that map will show: `hasMapToShow()`, beside `driverDestination()`, decides both.
 
 `apps/web/src/app/dev/maps/` is the proving ground: two debounced place searches
 (`searchPlaces()`), a server action (`actions.ts`) that calls `measureRoute()` then

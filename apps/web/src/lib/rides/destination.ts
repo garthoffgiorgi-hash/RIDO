@@ -26,3 +26,14 @@ export function driverDestination(ride: RideEndpoints): NavigationDestination {
     ? { coordinates: ride.pickupCoordinates, address: ride.pickupAddress }
     : { coordinates: ride.dropoffCoordinates, address: ride.dropoffAddress };
 }
+
+/**
+ * Whether there's a map to show for where this driver is headed. Drawing the map and asking for the
+ * driver's location both read this one answer: when they were decided separately, every driver on a
+ * ride with no stored coordinate (ADR-0029's default) was asked for a location nothing used.
+ *
+ * `null` is a ride that was cancelled out from under the driver.
+ */
+export function hasMapToShow(ride: RideEndpoints | null): boolean {
+  return ride !== null && driverDestination(ride).coordinates !== null;
+}

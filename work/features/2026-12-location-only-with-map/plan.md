@@ -50,10 +50,15 @@ The session's default model at low effort. It is one small function and two plac
 
 ## What the founder has to do
 
-- [ ] Approve this plan.
-- [ ] After the build, on a phone where the site hasn't been allowed or denied location yet, open
-      `/drive` with an accepted ride that has no coordinates. Expect no prompt.
-- [ ] If `STORE_RIDE_COORDINATES` is on anywhere, repeat with a newly booked ride. Expect one prompt,
-      then the map.
+- [x] Approve this plan. Approved 2026-12-28, with the hand test moved to localhost.
+- [ ] After the build, test on localhost in a computer browser. Put `RIDES_LIVE=true` in
+      `apps/web/.env.local` only, never in Vercel, and run `npm run dev`.
+  - [ ] Leave `STORE_RIDE_COORDINATES` unset. Reset the site's location permission to "Ask", book a
+        ride as a rider, accept it as a driver, and open `/drive`. Expect no prompt and no map.
+  - [ ] Optional, because it bills Mapbox for two lookups per booking: set
+        `STORE_RIDE_COORDINATES=true`, restart, finish the first ride and book a new one. Expect one
+        prompt, then the map, and no second prompt when the trip starts.
 
 ## Changes from the plan
+
+None in the code. The founder moved the hand test from a phone to localhost when approving.

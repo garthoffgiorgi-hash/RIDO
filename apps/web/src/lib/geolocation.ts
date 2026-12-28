@@ -3,15 +3,16 @@ import type { Coordinates } from "@/lib/maps/types.ts";
 /**
  * The driver's own one-shot position fix — the first thing in this codebase to touch
  * `navigator.geolocation`. One fix per ride view, not continuous tracking (confirmed with the
- * user while planning driver navigation): a driver opens `/drive` on an active ride, this runs
- * once, and the marker it produces holds still for the rest of that visit. Continuous tracking
+ * user while planning driver navigation): once a driver's active ride has a map to show
+ * (`hasMapToShow()`), this runs once, and the marker it produces holds still for the rest of that
+ * visit. With no map it never runs, so the browser never prompts. Continuous tracking
  * would need camera rework in `map.ts`'s `fitToRoute()`, which currently re-fits on every prop
  * change — harmless here precisely because it only ever fires once.
  *
  * Split the way `src/lib/maps/errors.ts` is: a pure `code -> RIDO voice` translator, tested
  * without a browser, and a thin wrapper that is the only thing that actually calls the browser
  * API. Permission denial is an ordinary state here, not a thrown error — a driver who says no
- * still has a working Navigate button, just no map.
+ * still has a working Navigate button, just no dot or route on the map.
  */
 
 /**

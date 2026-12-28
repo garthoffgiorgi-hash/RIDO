@@ -21,7 +21,7 @@
  * All four importers are Server Components, so this evaluates at build time — the pages are
  * statically prerendered and none of this runs in a browser or on a request.
  *
- * NOT here: anything illustrative. Testimonials, requirements, contact details and the pilot
+ * NOT here: anything illustrative. Requirements, contact details and the pilot
  * length stay in `mock-data.ts`, which is honest about being copy.
  */
 

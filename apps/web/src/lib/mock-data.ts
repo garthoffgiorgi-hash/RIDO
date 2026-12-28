@@ -41,28 +41,6 @@ export const driverRequirements = [
 ] as const;
 
 /**
- * Illustrative only — not verbatim reviews (brand/exports/2026-08-07-landing-pages-v1.md build
- * note). Keep that framing anywhere these render.
- */
-export const driverTestimonials = [
-  {
-    quote: "I finally see the math on every ride. No guessing what I'll take home.",
-    name: "Marcus T.",
-    role: "Pilot driver, San Diego",
-  },
-  {
-    quote: "Same hours, noticeably more in the bank at the end of the week.",
-    name: "Priya S.",
-    role: "Pilot driver, UCSD area",
-  },
-  {
-    quote: "No forced hours, no penalties for logging off. It respects my time.",
-    name: "Dana R.",
-    role: "Pilot driver, San Diego",
-  },
-] as const;
-
-/**
  * Real, not illustrative: the footer, /about, /privacy and /terms tell people to write here, and
  * /privacy promises that doing so gets their data removed. Only ever a domain RIDO owns. Both are
  * one inbox until there is a reason for two.

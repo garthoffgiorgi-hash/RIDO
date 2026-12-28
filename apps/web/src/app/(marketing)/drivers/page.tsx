@@ -4,13 +4,11 @@ import {
   HandCoins,
   IdCard,
   Power,
-  Quote,
   SearchCheck,
   ShieldCheck,
   TrendingUp,
 } from "lucide-react";
 import type { Metadata } from "next";
-import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -19,12 +17,7 @@ import {
   tierProseSentence,
   tierProseShort,
 } from "@/lib/marketing/figures";
-import {
-  driverRequirements,
-  driverTestimonials,
-  incumbentEffectiveTake,
-  pilotMonths,
-} from "@/lib/mock-data";
+import { driverRequirements, incumbentEffectiveTake, pilotMonths } from "@/lib/mock-data";
 
 const REQUIREMENT_ICONS = {
   "id-card": IdCard,
@@ -184,32 +177,6 @@ export default function DriverLandingPage() {
             })}
           </div>
         </div>
-      </section>
-
-      {/* TESTIMONIALS */}
-      <section className="mx-auto max-w-[1120px] px-6 py-16 sm:px-8 sm:py-19">
-        <div className="eyebrow">From drivers</div>
-        <h2 className="mt-2.5 mb-9 font-sora text-[26px] font-bold tracking-tight text-midnight sm:text-[34px]">
-          What driving with rido feels like.
-        </h2>
-        <div className="grid gap-5 md:grid-cols-3">
-          {driverTestimonials.map((t) => (
-            <Card key={t.name} className="flex flex-col gap-3.5">
-              <Quote size={20} strokeWidth={2} className="text-signal" />
-              <p className="text-[15px] leading-relaxed text-ink">&ldquo;{t.quote}&rdquo;</p>
-              <div className="mt-auto flex items-center gap-2.5">
-                <Avatar name={t.name} />
-                <div>
-                  <div className="text-[13.5px] font-semibold text-ink">{t.name}</div>
-                  <div className="text-[12.5px] text-slate">{t.role}</div>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-        <p className="mt-4 text-xs text-slate">
-          Illustrative quotes from pilot conversations; not verbatim reviews.
-        </p>
       </section>
 
       {/* CTA */}

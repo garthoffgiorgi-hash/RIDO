@@ -191,7 +191,7 @@ runs client-side on the public token, because search isn't money.
 - Marketing/aggregate percentages come from `src/lib/marketing/figures.ts`, which derives every one
   by running `@rido/pricing` over the seeded tiers at build time. **Never type a rate or a
   percentage into a page or into `mock-data.ts`** — that file is for genuinely illustrative copy
-  (testimonials, requirements, contact), and a commission figure appearing there is a bug. To
+  (requirements, contact), and a commission figure appearing there is a bug. To
   change one, edit `supabase/seed/commission_tiers.sql` and run `npm run generate:tiers`; see
   `docs/business/changing-rates.md`.
 - Copy follows `brand/brand-guide.md`: plain verbs, sentence case, active voice. Buttons name what

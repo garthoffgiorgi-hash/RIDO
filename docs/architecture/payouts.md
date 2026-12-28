@@ -40,14 +40,11 @@ likes, because the ledger is what remembers.
    into Stripe's idempotency key — the reason a retry can actually retry, not replay a stale cached
    response (ADR-0016). On success the row becomes `paid` and records the transfer id. On failure it
    stays `pending` (retryable) or becomes `failed` (terminal), and `/drive` shows it either way.
-   **Nothing else ever revisits a `pending` row on its own.** `settlePendingPayoutsForDriver()` only
-   runs once, on the driver's Connect onboarding-return leg (a ride completed before onboarding
-   finished is the case it exists for), and `/drive` deliberately offers no retry button for
-   `pending` — only `failed`, since `pending` isn't an error (`brand/design-system.md`). `retryPayout()`
-   itself isn't status-gated, so a `pending` row could be retried the same way a `failed` one is, but
-   nothing in the UI reaches it that way today. A payout that lands `pending` outside those two
-   trigger events (completion, a captured cancellation fee) has no driver-facing path back — a real,
-   tracked gap, the same shape as the missing sweep for stuck `authorized` charges.
+   **Two things revisit a `pending` row.** `settlePendingPayoutsForDriver()` runs once, on the
+   driver's Connect onboarding-return leg (a ride completed before onboarding finished is the case it
+   exists for). The scheduled sweep retries any row left `pending` for 30 minutes, and never a
+   `failed` one (ADR-0025). `/drive` deliberately offers no retry button for `pending` — only
+   `failed`, since `pending` isn't an error (`brand/design-system.md`).
 5. **Stripe pays the bank** on its own schedule. RIDO builds no scheduler.
 
 ## Ledger states, and why the distinction matters

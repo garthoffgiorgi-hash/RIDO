@@ -13,7 +13,7 @@ Costs and free tiers live in `../business/mapbox-costs.md`, not here. Code lives
 | **Directions API** (`driving-traffic`) | **Server only** | Distance and duration for one pickup/dropoff pair. The two numbers `quoteFare()` needs |
 | **Search Box** `/forward` | Browser | "Where to?" — turning "Geisel Library" into coordinates |
 | **Search Box** `/reverse` | Browser | A dropped pin or a GPS fix into a street address |
-| **Geocoding v6** `/forward` | **Server only** | The *storable* coordinate, `permanent=true`. **Off during the pilot** — ADR-0011 |
+| **Geocoding v6** `/forward` | **Server only** | The *storable* coordinate, `permanent=true`. Wired into booking, **off unless `STORE_RIDE_COORDINATES` is set** — ADR-0029 |
 | **Mapbox GL JS** | Browser | Drawing the map. `apps/web/src/lib/maps/map.ts` |
 
 ### Why Search Box and not the Geocoding API
@@ -95,12 +95,11 @@ carry was a no-op that read as a safety mechanism — removed, because the next 
 booking flow would have set it to `true` and believed they were compliant.
 
 **The pilot stores addresses, not coordinates.** `rides.pickup_address`/`dropoff_address` hold the
-address line the rider saw. `geocode.ts` and `resolveStorableCoordinates()` exist and are
-**switched off** — nothing but the `/dev/maps` button calls them. Deferring is cheaper than paying
-as we go (a backfill bills only completed rides; pay-as-you-go bills every booking including
-cancellations), the geometry is worth little at 500 rides/month, and once the driver app lands a
-real GPS fix beats a geocode of what someone typed. Turn-on trigger: the booking flow is live
-*and* someone wants the spatial heatmap.
+address line the rider saw. **Since ADR-0029 `requestRide()` can store coordinates too**, by calling
+`resolveStorableCoordinates()` for both ends when `STORE_RIDE_COORDINATES` is exactly `true`. Unset,
+which is the default, nothing is geocoded, nothing is billed, and a driver sees no map. ADR-0011's
+reasons for deferring still explain the flag: permanent geocoding bills every booking, including
+the cancelled ones.
 
 **`distance_meters` and `duration_seconds` hold the actual trip, never the routed estimate.**
 Directions results may be cached but not stored without an enterprise plan — and a completed ride

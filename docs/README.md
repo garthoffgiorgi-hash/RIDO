@@ -43,6 +43,11 @@ Rule: the governing file is the **only** place a value is defined. Everywhere el
 | Vercel setup, env vars by build-time vs runtime, CSP rollout plan | `architecture/deployment.md` |
 | Why a scheduled sweep retries stuck money, and why `'failed'` never is | `decisions/0025-stuck-money-sweep.md` |
 | Why `RIDES_LIVE` gates booking/accepting/going online before compliance is done | `decisions/0026-rides-live-kill-switch.md` |
+| The $0.10 CA accessibility fee — itemised, snapshotted, never commissioned | `decisions/0024-access-for-all-fee.md` |
+| Why the service worker only forwards requests, and when the install prompt shows | `decisions/0027-install-prompt-service-worker.md` |
+| How the waitlist accepts a write from someone signed out | `decisions/0028-waitlist-anonymous-write.md` |
+| Why ride coordinates are stored at booking, and why that sits behind a flag | `decisions/0029-store-ride-coordinates.md` |
+| How a feature goes from idea to PR, and where its plan lives | `../work/CONTEXT.md`; why it's shaped this way is `decisions/0030-work-folder-and-staged-workflow.md` |
 | What Mapbox costs (estimates only) | `business/mapbox-costs.md` |
 | What must be tested before it ships, and what's deferred | `decisions/0007-testing-bar.md` |
 | Market sizing, take-rate evidence, driver break-even, Empower | `business/market-viability.md` |
@@ -52,7 +57,7 @@ Rule: the governing file is the **only** place a value is defined. Everywhere el
 | Colour, type, spacing, radius, component specs, motion | `../brand/design-system.md` |
 | Positioning, voice, message hierarchy, taglines | `../brand/brand-guide.md` |
 | What's built vs. what isn't; build order | `roadmap.md` (**dated — check the date**) |
-| Repo layout, context-loading strategy, where files go | root `../CLAUDE.md` + `decisions/0004-repo-is-canonical.md` |
+| Repo layout, where files go, where to start | root `../AGENTS.md` + `decisions/0004-repo-is-canonical.md` |
 | Stack choice (Next/Supabase/Stripe/Mapbox) | root `../CLAUDE.md` — deliberately **not** duplicated here |
 
 ## Directory shape

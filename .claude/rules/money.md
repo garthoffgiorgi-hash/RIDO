@@ -6,6 +6,14 @@ paths:
   - "apps/web/src/app/**"
   - "apps/web/src/components/**"
   - "apps/web/src/lib/stripe/**"
+  - "apps/web/src/lib/payments/**"
+  - "apps/web/src/lib/payouts/**"
+  - "apps/web/src/lib/commission/**"
+  - "apps/web/src/lib/fares/**"
+  - "apps/web/src/lib/rides/**"
+  - "apps/web/src/lib/ops/**"
+  - "apps/web/src/lib/marketing/**"
+  - "supabase/seed/**"
 ---
 
 # You are touching money

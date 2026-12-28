@@ -13,6 +13,7 @@
   },
   "scripts": {
     "check:context": "node scripts/check-context.mjs",
+    "check:work": "node scripts/check-work.mjs",
     "generate:tiers": "node scripts/generate-published-tiers.mjs",
     "check:tiers": "node scripts/generate-published-tiers.mjs --check",
     "calibrate": "node --experimental-strip-types scripts/calibrate-fares.ts",

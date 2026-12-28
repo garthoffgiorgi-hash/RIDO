@@ -16,6 +16,9 @@ jobs:
         with:
           node-version: "22.6.0"
       - run: npm run check:context
+      # The official ICM link checker over work/ and the entry file, and a check that the generated
+      # feature index isn't stale. Python 3 ships with the runner; nothing to install.
+      - run: npm run check:work
       # The marketing site's rates are generated from supabase/seed/commission_tiers.sql. This
       # fails the build if the seed changed and the generated file wasn't regenerated — i.e. if
       # the database and the website would disagree about what RIDO charges. No install needed.

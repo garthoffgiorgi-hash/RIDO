@@ -1,8 +1,5 @@
 # Plan — Use the official ICM structure
 
-**Status:** Draft
-<!-- Draft → Approved (YYYY-MM-DD). Only the founder's yes moves it. Nothing is built on a Draft. -->
-
 ## In short
 
 RIDO's repeating unit of work is **a feature**, and each one goes through the same four steps. In the
@@ -89,8 +86,8 @@ The current model at medium effort. It is documentation and one script, with no 
 
 ## What the founder has to do
 
-- [ ] Edit or approve this plan
-- [ ] Don't merge PR #67 until this is built
+- [x] Edit or approve this plan
+- [ ] Merge PR #67, now that this is built
 
 ## Not now, and why
 
@@ -102,3 +99,8 @@ The current model at medium effort. It is documentation and one script, with no 
 
 ## Changes from the plan
 
+- The status line moved from this file to `CONTEXT.md`, so a feature's status has one home.
+- The two official checks run through one small wrapper, `scripts/check-work.mjs`, so they work the
+  same here and in CI.
+- A third difference from the official defaults: stage 02 writes no `check.md`, because stage 03
+  reruns its check in full.

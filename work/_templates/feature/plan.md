@@ -1,8 +1,5 @@
 # Plan — <feature name>
 
-**Status:** Draft
-<!-- Draft → Approved (YYYY-MM-DD). Only the founder's yes moves it. Nothing is built on a Draft. -->
-
 ## In short
 
 <!-- Three or four plain sentences: the approach, and the main trade-off. -->

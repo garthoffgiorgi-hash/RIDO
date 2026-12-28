@@ -1,43 +1,10 @@
-# CLAUDE.md — RIDO
+# CLAUDE.md — RIDO's rules
 
-RIDO is a driver-favorable rideshare marketplace. First market: San Diego / UCSD. The wedge is
-driver economics — RIDO's take is a fraction of Uber/Lyft's effective 35–50%. **The commission
-logic is the most important code in this repo. Get it exactly right.**
+@AGENTS.md
 
-## Ground truth
-
-**Pre-launch.** The web app runs end to end — book, accept, start, complete, charge, pay out, rate —
-proven against Stripe **test** keys. RIDO holds no CPUC permit and no commercial insurance, so
-`RIDES_LIVE` stays unset in production and rides are refused server-side (ADR-0026).
-
-What's built, what isn't, and what comes next live in `docs/roadmap.md` and nowhere else. If it
-disagrees with the filesystem, **the filesystem wins** — fix it in the same commit that proves it
-wrong. Read the rows for the area you're working in, not the whole file.
-
-**Target stack:** Next.js (App Router) + TypeScript + Tailwind on Vercel · Supabase (Postgres +
-RLS + Edge Functions, Deno) · Supabase Auth · Stripe (PaymentIntents for rider charging, Connect
-for payouts, subscriptions for the future flat fee) · Mapbox.
-
-## Where things live
-
-| Path | What it holds | Read it when |
-|---|---|---|
-| `docs/README.md` | Canonical-source map: which file governs which fact | You're unsure what governs something |
-| `docs/decisions/` | ADRs. A decision isn't real until it's one | Changing a rule, or asking "why is it this way" |
-| `docs/business/` | Wedge, market sizing, monetization model | Pricing, positioning, marketing copy |
-| `docs/architecture/` | Schema, ride-completion flow | Backend work |
-| `docs/compliance/` | CPUC, insurance, Prop 22, driver vetting | Onboarding, fees, anything regulated |
-| `docs/roadmap.md` | What's built, what isn't, build order | Deciding what to do next |
-| `work/` | One folder per feature: brief, plan, result (ADR-0030) | Starting, resuming or shipping a feature |
-| `brand/` | Design system, voice, Claude Design exports | Any UI or copy work |
-| `apps/web/` | The Next.js app | — has its own CLAUDE.md |
-| `packages/pricing/` | All money math. Pure, dependency-free | — has its own CLAUDE.md |
-| `supabase/` | Migrations, RLS, Edge Functions | — has its own CLAUDE.md |
-| `tools/` | Non-shipping tools. `npm run model` opens the pilot economics model — it *calls* `packages/pricing`, never its own math | Financial modelling |
-
-Those paths are backticked deliberately. Claude Code inlines a bare `@path` into **every** session
-at launch — imports don't save context, they spend it. Keep references backticked so they stay
-pointers you follow on demand.
+`AGENTS.md`, loaded by the line above, says where everything is. This file holds the rules, and it
+loads in every session on purpose: a money or compliance rule read only on demand can be missed
+(ADR-0030). **The commission logic is the most important code in this repo. Get it exactly right.**
 
 ## Non-negotiable invariants
 
@@ -114,9 +81,15 @@ a new file is written, and the root CLAUDE.md is the only project memory that su
   Read the sibling `.md` handoff note instead.
 - Introduce a colour, font, or radius that isn't in `brand/design-system.md`.
 - Make the app look like Uber. Borrow the polish, not the design — the brand is anti-incumbent.
+- Build a feature on a plan the founder hasn't approved. The status is in the feature's folder under
+  `work/features/`; re-read the plan from disk first, since it may have been edited. (ADR-0030)
+- Put legal, insurance, investor or customer material in this repo. Treat it as public.
 
 ## Conventions
 
+- **Target stack:** Next.js (App Router) + TypeScript + Tailwind on Vercel · Supabase (Postgres +
+  RLS + Edge Functions, Deno) · Supabase Auth · Stripe (PaymentIntents for rider charging, Connect
+  for payouts, subscriptions for the future flat fee) · Mapbox.
 - TypeScript `strict: true`. No `any` in pricing, schema, or Stripe code.
 - Server Components by default; `"use client"` needs a reason.
 - Supabase types are generated into `apps/web/src/types/database.types.ts` and committed. Import
@@ -126,15 +99,10 @@ a new file is written, and the root CLAUDE.md is the only project memory that su
   applies what's mechanical. It runs in CI, so a formatting diff is a failed build, not a
   reviewer's problem.
 - Conventional commits. One concern per PR.
-- Every CLAUDE.md stays under 200 lines; every doc under ~200. Split rather than grow.
-
-## How a feature gets built
-
-`/rido-plan` → the founder edits or approves → `/rido-build` → `/rido-check` → `/rido-ship`. The
-steps are in `.claude/skills/`, and each feature's files are in `work/<YYYY-MM-slug>/`. **Build nothing
-on an unapproved plan**, and re-read it from disk first: it may have been edited. Small fixes skip
-this. **Treat this repo as public** — no legal, insurance, investor or customer material in it.
-(ADR-0030)
+- Every CLAUDE.md stays under 200 lines, `AGENTS.md` under 60, every doc under ~200. Split rather
+  than grow.
+- Keep file references backticked. Claude Code inlines a bare `@path` into **every** session at
+  launch: imports don't save context, they spend it. The `AGENTS.md` line above is the one exception.
 
 ## When you change a rule
 

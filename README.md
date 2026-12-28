@@ -12,17 +12,19 @@ permitted or insured to carry passengers, so ride booking stays switched off unt
 
 | I want… | Go to |
 |---|---|
+| Where everything is, and where to start | `AGENTS.md` |
 | The rules Claude Code works under | `CLAUDE.md` (and the `CLAUDE.md` in each subdirectory) |
 | Which file governs which fact | `docs/README.md` |
 | Why something is the way it is | `docs/decisions/` |
 | The design system and voice | `brand/design-system.md`, `brand/brand-guide.md` |
 | What to build next | `docs/roadmap.md` |
-| How a feature gets planned, built and shipped | `work/README.md` |
+| How a feature gets planned, built and shipped | `work/CONTEXT.md` |
 
 ## Layout
 
 ```
-CLAUDE.md            root context: invariants + a directory map. Loaded every session.
+AGENTS.md            the entry file: a directory map and where to go. Loaded every session.
+CLAUDE.md            the rules. Loads AGENTS.md first.
 apps/web/            the Next.js app
 packages/pricing/    all money math — pure, dependency-free, shared across runtimes
 supabase/            migrations, RLS, Edge Functions
@@ -30,8 +32,8 @@ brand/               design system, voice, Claude Design exports
 docs/                decisions, business, architecture, compliance
 tools/               non-shipping tools (pilot economics model)
 scripts/             repo maintenance (context drift guard)
-work/                one folder per feature: brief, plan, result
-.claude/             the build steps and path-scoped rules Claude Code loads
+work/                the four build stages, and one folder per feature
+.claude/             shortcuts to the stages, path-scoped rules, the icm-architect skill
 ```
 
 Layout rationale, including why `packages/` exists before a second app does:

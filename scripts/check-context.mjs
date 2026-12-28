@@ -7,8 +7,9 @@
  * pre-commit hook if you want it advisory before the app exists).
  *
  * Checks:
- *   1. Every CLAUDE.md is under the line budget (context you pay for every session).
- *   2. No bare `@path` imports in CLAUDE.md — those inline into EVERY session at launch.
+ *   1. Every CLAUDE.md, and AGENTS.md, is under its line budget (context you pay for every session).
+ *   2. No bare `@path` imports in either — those inline into EVERY session at launch. One exception:
+ *      the root CLAUDE.md loads AGENTS.md, the entry file (ADR-0030).
  *   3. Every backticked file reference in markdown resolves on disk.
  *   4. Every `ADR-NNNN` mention has a matching file in docs/decisions/.
  *   5. Every `.dc.html` export has a handoff note (sibling file, or one per bundle folder).
@@ -23,7 +24,7 @@
  * github.com/RinDig/icm-architect at 8bc2f56 (MIT). Its examples name files from other people's
  * workspaces. Never edit it here; replace the whole folder to update it.
  *
- * work/** is exempt from the path rules (3 and 8) only: a plan names files that don't exist yet, and
+ * work/features/** is exempt from the path rules (3 and 8) only: a plan names files that don't exist yet, and
  * a merged one is a frozen record that may name files since renamed (ADR-0030).
  */
 
@@ -39,6 +40,7 @@ const WARN_ONLY = process.argv.includes("--warn-only");
 const SKIP_DIRS = new Set([".git", "node_modules", ".next", "dist", "out", ".vercel", "proposals"]);
 
 const CLAUDE_MD_MAX_LINES = 200;
+const ENTRY_MAX_LINES = 60;
 const DOC_MAX_LINES = 250;
 
 const problems = [];
@@ -62,8 +64,8 @@ const files = walk(ROOT);
 const rel = (f) => relative(ROOT, f);
 /** A Design handoff bundle, or the icm-architect skill. Vendor content; see file header. */
 const isVendored = (f) => /^(brand\/exports\/[^/]+|\.claude\/skills\/icm-architect)\//.test(rel(f));
-/** work/** — per-feature briefs, plans and results (ADR-0030); see file header. */
-const isWorkRecord = (f) => rel(f).startsWith("work/");
+/** work/features/** — per-feature briefs, plans and results (ADR-0030); see file header. */
+const isWorkRecord = (f) => rel(f).startsWith("work/features/");
 const markdown = files.filter((f) => f.endsWith(".md") && !isVendored(f));
 
 /** Every markdown basename in the repo, for resolving sibling-style `foo.md` citations. */
@@ -75,17 +77,19 @@ for (const file of markdown) {
   const body = stripFences(raw);
   const lines = raw.split("\n").length;
   const isClaudeMd = basename(file) === "CLAUDE.md";
+  const isEntry = rel(file) === "AGENTS.md";
 
   // 1 — size budget
-  const limit = isClaudeMd ? CLAUDE_MD_MAX_LINES : DOC_MAX_LINES;
+  const limit = isEntry ? ENTRY_MAX_LINES : isClaudeMd ? CLAUDE_MD_MAX_LINES : DOC_MAX_LINES;
   if (lines > limit) {
     fail(rel(file), `${lines} lines exceeds the ${limit}-line budget — split it`);
   }
 
-  // 2 — bare @imports in CLAUDE.md eagerly inline into every session
-  if (isClaudeMd) {
+  // 2 — bare @imports in CLAUDE.md or AGENTS.md eagerly inline into every session
+  if (isClaudeMd || isEntry) {
     const withoutSpans = body.replace(/`[^`\n]*`/g, " ");
     for (const m of withoutSpans.matchAll(/(^|\s)@([\w./~-]+\.\w+)/g)) {
+      if (rel(file) === "CLAUDE.md" && m[2] === "AGENTS.md") continue; // the entry file
       fail(
         rel(file),
         `bare @import "${m[2]}" loads into EVERY session at launch — backtick it to make it a pointer`,

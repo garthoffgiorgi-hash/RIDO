@@ -36,7 +36,7 @@ instant.
 
 | Area | State |
 |---|---|
-| Repo structure | Scoped `CLAUDE.md` per domain, ADRs, canonical-source map (`docs/README.md`), and one folder per feature in `work/` with the build steps in `.claude/skills/` (ADR-0030) |
+| Repo structure | Scoped `CLAUDE.md` per domain, ADRs, canonical-source map (`docs/README.md`), and features built through four stages in `work/`, one folder each, on the official ICM layout (ADR-0030) |
 | Drift guard | `scripts/check-context.mjs` — reference resolution, size budgets, ADR citations, pricing-literal leakage, vendor-SDK boundary (rule 7), and `path:line` citation rot (rule 8: must resolve, must not point past EOF, must never name a line in a budgeted CLAUDE.md) |
 | CI | `.github/workflows/ci.yml` — drift check, seed-vs-generated-tiers check, Biome, `packages/pricing` under **both** Node and Deno, the Edge Function under both, `apps/web`/`tools/pilot-model` lib tests, **`apps/web`'s `tsc`+`next build`**, and **the full pgTAP suite against a bare Postgres built from `supabase/ci/*.sql`** — none of the last two ran in CI before, and a broken build or a broken RLS policy used to pass green. Green. |
 | `apps/web` | Next.js 16 / React 19 / TS 6.0.3 / Tailwind v4. Builds and serves. Brand tokens in `src/app/globals.css` `@theme`. |
@@ -239,7 +239,7 @@ the flat fee; whether it survives at steady-state volume is a live business ques
 
 ## Working conventions
 
-- Features go through `work/` and the four steps in `../work/README.md` (ADR-0030).
+- Features go through the four stages in `../work/CONTEXT.md` (ADR-0030).
 - Two sessions may run in parallel only when they change different folders. This file is the one both
   touch, so pull before pushing.
 - Before Claude Design mocks a new surface, re-sync its repo connection. The 2026-08-07 bundle

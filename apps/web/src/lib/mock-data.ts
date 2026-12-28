@@ -62,8 +62,13 @@ export const driverTestimonials = [
   },
 ] as const;
 
+/**
+ * Real, not illustrative: the footer, /about, /privacy and /terms tell people to write here, and
+ * /privacy promises that doing so gets their data removed. Only ever a domain RIDO owns. Both are
+ * one inbox until there is a reason for two.
+ */
 export const contact = {
-  general: "hello@rido.co",
-  press: "press@rido.co",
+  general: "hello@getarido.com",
+  press: "hello@getarido.com",
   location: "San Diego, CA",
 } as const;

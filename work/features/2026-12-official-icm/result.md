@@ -10,7 +10,7 @@
 
 - Every command in stage 03 passes. The list is in `check.md`.
 - Each new check fails when it should: a missing input path, a stale or missing index, an entry file
-  over 60 lines, any import other than `AGENTS.md`, and a broken path in a stage. Ten cases, plus
+  over 60 lines, any import other than `AGENTS.md`, and a broken path in a stage. Nine cases, plus
   three that must pass and do.
 - All 10 invariants are still in the root `CLAUDE.md`, word for word.
 - The official walk test, done by hand in the session that built this: every destination is one hop
